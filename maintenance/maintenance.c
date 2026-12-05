@@ -237,6 +237,23 @@ PlanPreventif *ajouterPlan(PlanPreventif *plans, int idEquipement, int frequence
     return p;
 }
 
+PlanPreventif *supprimerPlan(PlanPreventif *plans, int idEquipement){
+    PlanPreventif *courant = plans;
+    PlanPreventif *precedent = NULL;
+    while (courant != NULL && courant->idEquipement != idEquipement) {
+        precedent = courant;
+        courant = courant->suivant;
+    }
+    if (courant == NULL)
+        return plans;
+    if (precedent == NULL)
+        plans = courant->suivant;
+    else
+        precedent->suivant = courant->suivant;
+    free(courant);
+    return plans;
+}
+
 int genererPlansAutoMTBF(PlanPreventif **plans, noeudeq *parc, Pile *operations, noeuddemande *demandes, Date dateActuelle){
     int nombreCree = 0;
     noeudeq *courant = parc;

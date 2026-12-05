@@ -242,8 +242,12 @@ void menuEquipements(void) {
                 printf("\n  [!] Equipement #%d introuvable.\n", id);
             } else if (autreDemandeOuverte(demandes, id, -1)) {  // i used this simply cause my fonction chercherdemande return un noeuddemande* . so the idea is passing -1 to this fonction so it tests on all demands
                 printf("\n  [!] Impossible : une demande est encore ouverte sur l'equipement #%d.\n", id);
-            } else {
+            } else if (equipementADeLHistorique(id)){
+                printf("\n  [!] Impossible : l'equipement #%d a des demandes ou interventions dans l'historique.\n", id);
+                printf("    Mettez-le plutot HORS SERVICE (menu Equipements > Changer l'etat).\n");
+            }else {
                 parc = supprimerEquipement(parc, id);
+                plans = supprimerPlan(plans, id);
                 printf("\n  [OK] Equipement #%d supprime.\n", id);
                 sauvegarderTout();
             }
@@ -267,11 +271,22 @@ void menuEquipements(void) {
             printf("  |              CHANGER L'ETAT D'UN EQUIPEMENT            |\n");
             printf("  +--------------------------------------------------------+\n\n");
             int id = lireEntier("ID : ");
-            printf("  Etats : 0 En service | 1 En panne | 2 En maintenance | 3 Hors service\n");
-            int etat = lireEntierEntre("Nouvel etat : ", 0, 3);
-            if (changeretat(parc, id, (EtatEquipement)etat)) {
-                printf("\n  [OK] Etat mis a jour.\n");
-                sauvegarderTout();
+            if (rechercherEquipement(parc, id) == NULL) {
+                printf("\n  [!] Equipement #%d introuvable.\n", id);
+
+            } else if (autreDemandeOuverte(demandes, id, -1)) {
+                printf("\n  [!] Impossible : une demande est ouverte, l'etat est gere automatiquement.\n");
+            } else {
+                printf("  Etats : 0 En service | 3 Hors service | 4 Retour\n");
+                int etat = lireEntierEntre("Nouvel etat : ", 0, 4);
+                if (finEntree || etat == 4) {
+                    printf("\n  Aucun changement.\n");
+                } else if (etat == 1 || etat == 2) {
+                    printf("\n  [!] Cet etat est automatique (cree une demande pour declarer une panne).\n");
+                } else if (changeretat(parc, id, (EtatEquipement)etat)) {
+                    printf("\n  [OK] Etat mis a jour.\n");
+                    sauvegarderTout();
+                }
             }
             attendreRetour();
         }
@@ -322,6 +337,9 @@ void menuTechniciens(void) {
                 printf("\n  [!] Technicien #%d introuvable.\n", id);
             } else if (t->info.charge > 0) {
                 printf("\n  [!] Impossible : le technicien #%d a des interventions en cours.\n", id);
+            } else if (technicienADeLHistorique(id)) {
+                printf("\n  [!] Impossible : le technicien #%d apparait dans l'historique.\n", id);
+                printf("    Mettez-le plutot absent (menu Techniciens > Changer la disponibilite).\n");
             } else {
                 techs = supprimerTechnicien(techs, id);
                 printf("\n  [OK] Technicien #%d supprime.\n", id);

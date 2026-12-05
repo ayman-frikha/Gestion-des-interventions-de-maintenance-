@@ -19,6 +19,7 @@ void afficherPlans(PlanPreventif *plans, Date aujourdhui);
 #define FICHIER_PLANS "plans.txt"
 void sauvegarderPlans(PlanPreventif *plans);
 PlanPreventif *chargerPlans(void);
+PlanPreventif *supprimerPlan(PlanPreventif *plans, int idEquipement);
 int genererPreventives(PlanPreventif *plans, noeudeq *parc, noeuddemande **demandes, FilePriorite *fp, Date dateActuelle);
 int genererPlansAutoMTBF(PlanPreventif **plans, noeudeq *parc, Pile *operations, noeuddemande *demandes, Date dateActuelle);
 
