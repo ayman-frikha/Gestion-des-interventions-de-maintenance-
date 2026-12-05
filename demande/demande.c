@@ -165,7 +165,11 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
     *listeDemandes = nd;
 
     enfilerDemande(fp, D);
-    changeretat(parc, idEquipement, EN_PANNE);
+    if (autreDemandeAvecStatut(*listeDemandes, idEquipement, D->id, EN_COURS)) {
+        E->nbPannes++;
+    } else {
+        changeretat(parc, idEquipement, EN_PANNE);
+    }
     return D;
 }
 
@@ -205,11 +209,13 @@ bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc
 
     retirerDemandeDeLaFile(fp, d->id);
     d->statut = ANNULEE;
-
+    Equipement *E = rechercherEquipement(parc, d->idEquipement);
+    if (E != NULL && d->code != PREVENTIVE && E->nbPannes > 0)
+        E->nbPannes--;
+        
     if (autreDemandeOuverte(listeDemandes, d->idEquipement, d->id))
         return true;
 
-    Equipement *E = rechercherEquipement(parc, d->idEquipement);
     if (E != NULL && E->etat == EN_PANNE)
         E->etat = EN_SERVICE;
     return true;
