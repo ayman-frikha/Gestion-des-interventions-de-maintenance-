@@ -350,7 +350,9 @@ bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *li
     Equipement *eq = rechercherEquipement(listeEquip, op->idEquipement);
     if (eq != NULL) {
         eq->derniereIntervention = dateFin;
-        if (autreDemandeAvecStatut(listeDemandes, op->idEquipement, op->idDemande, EN_COURS))
+        if(eq->etat== HORS_SERVICE){
+            ;
+        }else if (autreDemandeAvecStatut(listeDemandes, op->idEquipement, op->idDemande, EN_COURS))
             eq->etat = EN_MAINTENANCE;      /* un autre technicien travaille encore dessus */
         else if (autreDemandeAvecStatut(listeDemandes, op->idEquipement, op->idDemande, EN_ATTENTE))
             eq->etat = EN_PANNE;            /* une autre panne attend encore */
