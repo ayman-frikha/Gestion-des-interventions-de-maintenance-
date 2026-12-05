@@ -28,7 +28,7 @@ bool detecterRecurrences(Pile *operations, int idEquipement, CodePanne code){
 float calculerMTBF(Pile *operations, int idEquipement){
     if (operations == NULL) return -1.0f;
 
-    long dates[1000];
+    long dates[10000];
     int nombre = 0;
     operationnoeud *courant = operations->sommet;
 

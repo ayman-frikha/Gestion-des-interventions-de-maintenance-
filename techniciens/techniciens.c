@@ -145,7 +145,7 @@ void AfficherDetailOperation(Operation *op) {
         printf("  | Debut : %d/%d/%d  |  Statut : En cours\n",
                op->debut.jour, op->debut.mois, op->debut.annee);
     } else {
-        printf("  | Periode : %d/%d/%d -> %d/%d/%d  |  Duree : %fh  |  Cout : %f DT\n",
+        printf("  | Periode : %d/%d/%d -> %d/%d/%d  |  Duree : %.2fh  |  Cout : %.3f DT\n",
                op->debut.jour, op->debut.mois, op->debut.annee,
                op->fin.jour, op->fin.mois, op->fin.annee,
                op->duree, op->cout);
@@ -361,7 +361,7 @@ bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *li
     }
     decrementerCharge(listeTech, op->idTechnicien);
 
-    printf("Intervention #%d cloturee avec succes (Duree: %f, Cout: %f DT).\n",
+    printf("Intervention #%d cloturee avec succes (Duree: %.2fh, Cout: %.3f DT).\n",
            op->id, op->duree, op->cout);
     return true;
 }
