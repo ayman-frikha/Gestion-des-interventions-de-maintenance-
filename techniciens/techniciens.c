@@ -90,18 +90,19 @@ noeudtech *rechercherTechnicien(noeudtech *noeud, int id) {
 noeudtech *recommanderTechnicien(noeudtech* noeud, CodePanne specialite) {
     noeudtech *aux = noeud;
     noeudtech *meilleur = NULL;
-    if (aux==NULL){
+    if (aux == NULL) {
         printf("il n'ya pas de technicien disponible\n");
-        return NULL;  
+        return NULL;
     }
     int chargeMin = 0;
     while (aux != NULL) {
-        if (aux->info.disponible ==1 && aux->info.specialite == specialite && aux->info.charge < aux->info.chargeMax) {
-            if (meilleur==NULL || aux->info.charge <= chargeMin)
-            {
+        if (aux->info.disponible == 1
+            && (specialite == PREVENTIVE || aux->info.specialite == specialite)
+            && aux->info.charge < aux->info.chargeMax) {
+            if (meilleur == NULL || aux->info.charge <= chargeMin) {
                 chargeMin = aux->info.charge;
                 meilleur = aux;
-            }     
+            }
         }
         aux = aux->suivant;
     }
