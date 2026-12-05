@@ -42,7 +42,8 @@ Les guillemets autour de `"file des intervention/intervention.c"` sont obligatoi
 3. Demandes                    creer · annuler · file de priorite · toutes les demandes · detail
 4. Interventions               demarrer · cloturer · en cours · toutes
 5. Retards et escalade (A+)    escalader · lister les demandes en retard
-6. Maintenance preventive (C+) ajouter un plan · afficher les plans · plans echus · generer
+6. Maintenance preventive (C+) ajouter un plan · afficher les plans (plans echus marques [ECHU])
+                               · generer les plans automatiquement (MTBF) · diagnostic predictif
                                · MTBF · pannes recurrentes · trier le parc par MTBF
 7. Statistiques                tableau de bord · historique d'un equipement · historique des
                                interventions · classement par cout · interventions par priorite
@@ -87,7 +88,8 @@ La file de priorité n'est pas sauvegardée : elle est **reconstruite** au déma
   1. **Pannes récurrentes** : comptage des interventions par équipement et par code de panne.
   2. **MTBF** (temps moyen entre deux pannes) par équipement, et tri du parc du moins fiable au plus fiable.
   3. **Plans préventifs** (tous les N jours) : les plans arrivés à échéance génèrent une demande préventive, sauf si une demande équivalente est déjà ouverte.
-- **Sous-programmes :** `compterPannes`, `detecterRecurrences`, `calculerMTBF`, `trierParMTBF`, `ajouterPlan`, `verifierPlans`, `genererPreventives`.
+  4. **Diagnostic prédictif** : une fréquence de maintenance conseillée est calculée à partir du MTBF, de la criticité de l'équipement et des pannes récurrentes (avec leur gravité moyenne) ; les plans peuvent être générés automatiquement avec cette fréquence.
+- **Sous-programmes :** `compterPannes`, `detecterRecurrences`, `calculerGraviteMoyenne`, `calculerMTBF`, `calculerFrequencePredictive`, `trierParMTBF`, `ajouterPlan`, `supprimerPlan`, `verifierPlans`, `genererPreventives`, `genererPlansAutoMTBF`.
 
 ---
 
@@ -104,16 +106,17 @@ La file de priorité n'est pas sauvegardée : elle est **reconstruite** au déma
 
 **Doublons** : une nouvelle demande sur le même équipement, avec le même code de panne, alors qu'une demande est déjà ouverte, n'est pas créée : la demande existante voit son nombre de signalements augmenter.
 
-**Choix de l'intervention** : on parcourt la file de la priorité la plus haute à la plus basse, dans l'ordre d'arrivée, et on démarre la **première demande pour laquelle un technicien de la bonne spécialité est disponible**. Les demandes sans technicien restent en attente (message affiché), sans bloquer les autres.
+**Choix de l'intervention** : on parcourt la file de la priorité la plus haute à la plus basse, dans l'ordre d'arrivée, et on démarre la **première demande pour laquelle un technicien de la bonne spécialité est disponible**. Les demandes sans technicien restent en attente (message affiché), sans bloquer les autres. Une demande **préventive** n'exige pas de spécialité : elle peut être prise par n'importe quel technicien disponible (le moins chargé est choisi).
 
 **État d'un équipement**
-- nouvelle panne → `EN_PANNE` (et `nbPannes` augmente) ;
+- nouvelle panne → `EN_PANNE` et `nbPannes` augmente (si un technicien travaille déjà sur l'équipement, il reste `EN_MAINTENANCE`, mais la panne est comptée) ;
 - intervention démarrée → `EN_MAINTENANCE` ;
 - intervention clôturée → `EN_MAINTENANCE` si une autre intervention est en cours dessus, `EN_PANNE` si une autre demande attend, sinon `EN_SERVICE` ;
-- demande annulée → `EN_SERVICE` s'il n'y a plus aucune demande ouverte ;
-- un équipement `HORS_SERVICE` ne reçoit plus de demandes (ni préventives).
+- demande annulée → `nbPannes` diminue (sauf pour une demande préventive, qui ne l'avait pas augmenté) et l'équipement repasse `EN_SERVICE` s'il n'y a plus aucune demande ouverte ;
+- un équipement `HORS_SERVICE` ne reçoit plus de demandes (ni préventives), et une clôture d'intervention ne le remet pas en service ;
+- le menu « Changer l'état » n'accepte que `EN_SERVICE` et `HORS_SERVICE`, et seulement s'il n'y a aucune demande ouverte sur l'équipement (`EN_PANNE` et `EN_MAINTENANCE` sont gérés automatiquement par les demandes et les interventions).
 
-**Contrôles de saisie** : nombres et dates vérifiés (y compris les années bissextiles), identifiants uniques, impossible de supprimer un équipement qui a une demande ouverte ou un technicien qui a une intervention en cours.
+**Contrôles de saisie** : nombres et dates vérifiés (y compris les années bissextiles), identifiants uniques, impossible de supprimer un équipement ou un technicien qui apparaît dans l'historique (demandes ou interventions) : on le met `HORS_SERVICE` (équipement) ou absent (technicien) à la place, ce qui évite qu'un identifiant supprimé soit réutilisé et fausse l'historique. La suppression d'un équipement supprime aussi son plan préventif.
 
 ---
 
