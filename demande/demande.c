@@ -156,8 +156,7 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
     D->statut = EN_ATTENTE;
     D->dateDemande = dateDemande;
     D->echeance = calculerEcheance(dateDemande, D->priorite);
-    strncpy(D->description, description, sizeof(D->description) - 1);
-    D->description[sizeof(D->description) - 1] = '\0';
+    strcpy(D->description, description);
 
     noeuddemande *nd = malloc(sizeof(noeuddemande));
     nd->demande = D;
@@ -212,7 +211,7 @@ bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc
     Equipement *E = rechercherEquipement(parc, d->idEquipement);
     if (E != NULL && d->code != PREVENTIVE && E->nbPannes > 0)
         E->nbPannes--;
-        
+
     if (autreDemandeOuverte(listeDemandes, d->idEquipement, d->id))
         return true;
 

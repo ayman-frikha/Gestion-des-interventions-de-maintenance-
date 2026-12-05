@@ -81,12 +81,15 @@ void interventionsParPriorite(Pile* pileOp, noeuddemande* listeDemandes) {
     if (pileOp != NULL) {
         operationnoeud *aux = pileOp->sommet;
         while (aux != NULL) {
-            noeuddemande *nd = rechercherDemande(listeDemandes, aux->data.idDemande);
-            if (nd != NULL) {
-                comptes[nd->demande->priorite]++;
-                total++;
+            if (aux->data.fin.annee != 0){
+                noeuddemande *nd = rechercherDemande(listeDemandes, aux->data.idDemande);
+                if (nd != NULL) {
+                    comptes[nd->demande->priorite]++;
+                    total++;
+                }
             }
             aux = aux->suivant;
+            
         }
     }
 
