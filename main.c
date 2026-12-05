@@ -145,6 +145,26 @@ CodePanne lireCodePanne(void) {
     return (CodePanne)lireEntierEntre("Code de panne : ", 0, 4);
 }
 
+//helper fonctions for testing if the technican or the equipment is linked to an ooperation before deletion
+int equipementADeLHistorique(int id) {
+    for (noeuddemande *d = demandes; d != NULL; d = d->suivant)
+        if (d->demande != NULL && d->demande->idEquipement == id)
+            return 1;
+    if (pileOp != NULL)
+        for (operationnoeud *o = pileOp->sommet; o != NULL; o = o->suivant)
+            if (o->data.idEquipement == id)
+                return 1;
+    return 0;
+}
+
+int technicienADeLHistorique(int id) {
+    if (pileOp != NULL)
+        for (operationnoeud *o = pileOp->sommet; o != NULL; o = o->suivant)
+            if (o->data.idTechnicien == id)
+                return 1;
+    return 0;
+}
+
 //save fonctions
 void sauvegarderTout(void) {
     sauvegarderEquipements(parc);
