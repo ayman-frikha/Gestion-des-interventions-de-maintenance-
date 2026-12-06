@@ -249,15 +249,8 @@ void ajouterDemande(noeuddemande **liste, Demande *d)
 {
     noeuddemande *nd = malloc(sizeof(noeuddemande));
     nd->demande = d;
-    nd->suivant = NULL;
-    if (*liste == NULL) {
-        *liste = nd;
-    } else {
-        noeuddemande *aux = *liste;
-        while (aux->suivant != NULL)
-            aux = aux->suivant;
-        aux->suivant = nd;
-    }
+    nd->suivant = *liste;
+    *liste = nd;
 }
 
 void reconstruireFile(FilePriorite *fp, noeuddemande *liste)
@@ -306,7 +299,17 @@ noeuddemande *chargerDemandes(void) {
         d->echeance = (Date){ej, em, ea};
         strcpy(d->description, desc);
 
-        ajouterDemande(&tete, d);
+        noeuddemande *nd = malloc(sizeof(noeuddemande));
+        nd->demande = d;
+        nd->suivant = NULL;
+        if (tete == NULL) {
+            tete = nd;
+        } else {
+        noeuddemande *aux = tete;
+        while (aux->suivant != NULL)
+            aux = aux->suivant;
+        aux->suivant = nd;
+        }
     }
 
     fclose(f);
