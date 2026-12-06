@@ -256,8 +256,6 @@ operationnoeud *demarrerIntervention(FilePriorite *fp,noeudtech *listeTech,noeud
         return NULL;
     }
 
-    /* Parcours des 4 niveaux (CRITIQUE -> BASSE), puis de chaque niveau dans l'ordre :
-       on prend la premiere demande pour laquelle un technicien est disponible. */
     Demande *d = NULL;
     noeudtech *tech = NULL;
     int i = 0;
@@ -350,14 +348,7 @@ bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *li
     Equipement *eq = rechercherEquipement(listeEquip, op->idEquipement);
     if (eq != NULL) {
         eq->derniereIntervention = dateFin;
-        if(eq->etat== HORS_SERVICE){
-            ;
-        }else if (autreDemandeAvecStatut(listeDemandes, op->idEquipement, op->idDemande, EN_COURS))
-            eq->etat = EN_MAINTENANCE;      /* un autre technicien travaille encore dessus */
-        else if (autreDemandeAvecStatut(listeDemandes, op->idEquipement, op->idDemande, EN_ATTENTE))
-            eq->etat = EN_PANNE;            /* une autre panne attend encore */
-        else
-            eq->etat = EN_SERVICE;
+        recalculerEtat(eq, listeDemandes);
     }
     decrementerCharge(listeTech, op->idTechnicien);
 

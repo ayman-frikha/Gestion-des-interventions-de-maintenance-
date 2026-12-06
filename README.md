@@ -156,7 +156,6 @@ La file de priorité n'est pas sauvegardée : elle est **reconstruite** au déma
 
 ## 7. Limites connues
 - Les années bissextiles sont simplifiées : toute année divisible par 4 est bissextile (exact de 1901 à 2099).
-- Une demande préventive en attente compte comme une demande ouverte : si une réparation est clôturée alors qu'une préventive attend sur la même machine, la machine reste affichée `EN_PANNE`.
 - Les champs texte ne doivent pas contenir le caractère `|` (séparateur des fichiers).
 
 ---

@@ -164,14 +164,30 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
     *listeDemandes = nd;
 
     enfilerDemande(fp, D);
-    if (autreDemandeAvecStatut(*listeDemandes, idEquipement, D->id, EN_COURS)) {
-        E->nbPannes++;
-    } else {
-        changeretat(parc, idEquipement, EN_PANNE);
-    }
+    E->nbPannes++;
+    recalculerEtat(E, *listeDemandes);
     return D;
 }
 
+void recalculerEtat(Equipement *E, noeuddemande *liste){
+    if (E == NULL || E->etat == HORS_SERVICE)
+        return;
+
+    bool enCours = false, panneEnAttente = false;
+    for (noeuddemande *aux = liste; aux != NULL; aux = aux->suivant) {
+        Demande *x = aux->demande;
+        if (x != NULL && x->idEquipement == E->id) {
+            if (x->statut == EN_COURS)
+                enCours = true;
+            else if (x->statut == EN_ATTENTE && x->code != PREVENTIVE)
+                panneEnAttente = true;
+        }
+    }
+
+    if (enCours)             E->etat = EN_MAINTENANCE;
+    else if (panneEnAttente) E->etat = EN_PANNE;
+    else                     E->etat = EN_SERVICE;
+}
 bool autreDemandeOuverte(noeuddemande *liste, int idEquipement, int idExclue)
 {
     noeuddemande *aux = liste;
@@ -185,17 +201,6 @@ bool autreDemandeOuverte(noeuddemande *liste, int idEquipement, int idExclue)
     return false;
 }
 
-bool autreDemandeAvecStatut(noeuddemande *liste, int idEquipement, int idExclue, StatutDemande statut)
-{
-    noeuddemande *aux = liste;
-    while (aux != NULL) {
-        Demande *x = aux->demande;
-        if (x != NULL && x->id != idExclue && x->idEquipement == idEquipement && x->statut == statut)
-            return true;
-        aux = aux->suivant;
-    }
-    return false;
-}
 
 bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc, int idDemande)
 {
@@ -211,13 +216,9 @@ bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc
     Equipement *E = rechercherEquipement(parc, d->idEquipement);
     if (E != NULL && d->code != PREVENTIVE && E->nbPannes > 0)
         E->nbPannes--;
-
-    if (autreDemandeOuverte(listeDemandes, d->idEquipement, d->id))
-        return true;
-
-    if (E != NULL && E->etat == EN_PANNE)
-        E->etat = EN_SERVICE;
+    recalculerEtat(E, listeDemandes);
     return true;
+
 }
 
 void sauvegarderDemandes(noeuddemande *listeDemandes) {
@@ -259,13 +260,22 @@ void ajouterDemande(noeuddemande **liste, Demande *d)
     }
 }
 
-void reconstruireFile(FilePriorite *fp, noeuddemande *listeDemandes)
+void reconstruireFile(FilePriorite *fp, noeuddemande *liste)
 {
-    noeuddemande *aux = listeDemandes;
-    while (aux != NULL) {
-        if (aux->demande != NULL && aux->demande->statut == EN_ATTENTE)
-            enfilerDemande(fp, aux->demande);
-        aux = aux->suivant;
+    noeuddemande *pile = NULL;                      
+    for (noeuddemande *aux = liste; aux != NULL; aux = aux->suivant) {
+        if (aux->demande != NULL && aux->demande->statut == EN_ATTENTE) {
+            noeuddemande *n = malloc(sizeof(noeuddemande));
+            n->demande = aux->demande;
+            n->suivant = pile;                       
+            pile = n;
+        }
+    }
+    while (pile != NULL) {                           
+        noeuddemande *t = pile;
+        enfilerDemande(fp, t->demande);
+        pile = pile->suivant;
+        free(t);
     }
 }
 
