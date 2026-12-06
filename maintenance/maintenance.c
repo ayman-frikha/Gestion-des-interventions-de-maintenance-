@@ -32,7 +32,7 @@ float calculerMTBF(Pile *operations, int idEquipement){
     int nombre = 0;
     operationnoeud *courant = operations->sommet;
 
-    while (courant != NULL && nombre < 1000) {
+    while (courant != NULL && nombre < 10000) {
 
         if (courant->data.idEquipement == idEquipement
             && courant->data.code != PREVENTIVE) {
