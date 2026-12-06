@@ -19,14 +19,12 @@ gcc -o maintenance main.c demande/demande.c equipment/equipment.c escalade/escal
 Puis :
 
 ```bash
-./maintenance
+./maintenance    OU  pour une interface cmd execute  maintenance.exe
 ```
 
 Les guillemets autour de `"file des intervention/intervention.c"` sont obligatoires (le nom du dossier contient des espaces).
  
-Autre Alternative:
- Executer RUN.BAT
- 
+
 ---
 
 ## 2. Utilisation
